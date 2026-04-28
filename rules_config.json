@@ -1,0 +1,61 @@
+{
+  "_comment": "Mini-SIEM Detection Rules Configuration. Tune thresholds here without touching code.",
+
+  "brute_force": {
+    "enabled": true,
+    "description": "Repeated failed authentication attempts from a single source IP.",
+    "mitre": "T1110",
+    "failed_action_keywords": ["fail", "invalid", "denied", "reject", "unauthorized", "error", "bad password", "authentication failure"],
+    "threshold": 5,
+    "window_seconds": 120,
+    "severity": "HIGH",
+    "base_risk": 40
+  },
+
+  "port_scan": {
+    "enabled": true,
+    "description": "Single source IP probing many distinct destination ports in a short window.",
+    "mitre": "T1046",
+    "threshold_unique_ports": 15,
+    "window_seconds": 60,
+    "severity": "MEDIUM",
+    "base_risk": 30
+  },
+
+  "data_exfiltration": {
+    "enabled": true,
+    "description": "Large outbound byte volume to an external IP within a short time window.",
+    "mitre": "T1041",
+    "threshold_bytes": 52428800,
+    "window_seconds": 300,
+    "internal_prefixes": ["192.168.", "10.", "172.16.", "172.17.", "172.18.", "172.19.", "172.20.", "172.21.", "172.22.", "172.23.", "172.24.", "172.25.", "172.26.", "172.27.", "172.28.", "172.29.", "172.30.", "172.31.", "127."],
+    "severity": "CRITICAL",
+    "base_risk": 60
+  },
+
+  "suspicious_c2": {
+    "enabled": true,
+    "description": "Frequent small outbound connections to the same external IP — C2 beaconing pattern.",
+    "mitre": "T1071.001",
+    "threshold_connections": 20,
+    "max_bytes_per_event": 5000,
+    "window_seconds": 300,
+    "severity": "HIGH",
+    "base_risk": 50
+  },
+
+  "correlation": {
+    "chain_window_seconds": 900,
+    "chain_bonus_risk": 70,
+    "required_chain": ["port_scan", "brute_force", "data_exfiltration"]
+  },
+
+  "risk_tiers": {
+    "CRITICAL": 120,
+    "HIGH": 70,
+    "MEDIUM": 30,
+    "LOW": 0
+  },
+
+  "high_risk_ports": [22, 23, 3389, 445, 135, 137, 138, 139, 1433, 3306, 5432, 6379, 27017, 4444, 9001]
+}
